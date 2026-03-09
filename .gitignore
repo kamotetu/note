@@ -1,0 +1,7 @@
+# 環境
+.env
+/docker/mysql/data/*
+!/docker/mysql/data/.gitkeep
+/docker/phpmyadmin/sessions/*
+!/docker/phpmyadmin/sessions/.gitkeep
+/.vscode/*

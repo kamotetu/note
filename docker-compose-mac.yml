@@ -1,0 +1,52 @@
+services:
+  app:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: ./docker/php/Dockerfile
+    volumes:
+      - ./docker/php/php.ini:/etc/php.ini
+      - ./src:/var/www
+    environment:
+      - HOST_UID
+      - HOST_GID
+      - XDEBUG_CLIENT_HOST
+      - "XDEBUG_CLIENT_PORT=${XDEBUG_CLIENT_PORT:-9000}"
+    ports:
+      - ${APP_PORT:-80}:80
+      - 5173:5173
+    depends_on:
+      - mysql
+      - mailcatcher
+  mysql:
+    platform: linux/amd64
+    image: mysql:5.7
+    volumes:
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./docker/mysql/data:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=${DATABASE:-database}
+      - MYSQL_USER=${USERNAME:-dbuser}
+      - MYSQL_PASSWORD=${USERPASS:-secret}
+  phpmyadmin:
+    platform: linux/amd64
+    image: phpmyadmin:latest
+    volumes:
+      - ./docker/phpmyadmin/sessions:/sessions
+      - ./docker/phpmyadmin/phpmyadmin-misc.ini:/usr/local/etc/php/conf.d/phpmyadmin-misc.ini
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST=mysql
+      - PMA_USER=${USERNAME:-dbuser}
+      - PMA_PASSWORD=${USERPASS:-secret}
+    ports:
+      - 4040:80
+    depends_on:
+      - mysql
+  mailcatcher:
+    platform: linux/amd64
+    image: schickling/mailcatcher
+    ports:
+      - "1080:1080"
+      - "1025:1025"
