@@ -34,6 +34,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'flash' => [
+                'good' => fn () => $request->session()->get('good_flash'),
+                'bad' => fn () => $request->session()->get('bad_flash'),
+                'id' => fn () => uniqid(),
+            ],
         ];
     }
 }
