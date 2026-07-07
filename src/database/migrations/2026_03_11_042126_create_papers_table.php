@@ -38,6 +38,9 @@ return new class extends Migration
             $table->integer('version')
                 ->default(1)
                 ->comment('バージョン');
+            $table->boolean('is_dirty')
+                ->default(true)
+                ->comment('前回バージョンからコンテンツの変更があったかどうか');
             $table->timestamps();
         });
     }

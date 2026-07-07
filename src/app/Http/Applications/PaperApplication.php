@@ -55,20 +55,26 @@ class PaperApplication
     ): ?Paper
     {
         $paper = $this->paperRepository->findLatest($paper_id);
+        $is_dirty = false;
+        $new_version = $paper->version;
         if (
-            $paper->title === $title &&
-            $paper->html === $html_content
+            $paper->title !== $title ||
+            $paper->html !== $html_content
         ) {
-            return null;// 更新しない
+            $is_dirty = true;
+            $new_version = $paper->version + 1;
         }
-        $new_version = $paper->version + 1;
+        $local_id = $paper->local_id;
+        $rank = $paper->rank;
         
         return $this->paperRepository->updateHtml(
-            $paper,
+            $local_id,
             $new_version,
             $user_id,
             $title,
-            $html_content
+            $html_content,
+            $is_dirty,
+            $rank
         );
     }
 
